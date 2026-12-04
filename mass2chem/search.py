@@ -150,15 +150,20 @@ def find_best_match_centurion_indexed_list(query_mz, mz_centurion_tree, limit_pp
     '''
     q = int(query_mz * 100)
     mz_tol = query_mz * limit_ppm * 0.000001
-    result = (None, 999)
+    peak_id_ = None
+    ceil_ = min(999, mz_tol)
     for ii in (q-1, q, q+1):
-        L = mz_centurion_tree.get(ii, [])
+        L = mz_centurion_tree.get(ii)
+        if L is None:
+            continue
         for peak in L:
             _d = abs(peak[key]-query_mz)
-            if _d < min(result[1], mz_tol):     # enforce mz_tol here
-                result = (peak, _d)
+            if _d < ceil_:
+                peak_id_ = peak
+                ceil_ = _d
+                # result = (peak, _d)
                 
-    return result[0]
+    return peak_id_
 
 def is_coeluted_by_overlap(P1, P2, rt_tolerance=20):
     '''Check overalp in elution peaks. Used for annotation with asari, when peak parameters are detailed.
